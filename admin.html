@@ -209,7 +209,7 @@
     /* TABLE */
     .table-wrap {
       background: var(--surface); border: 1px solid #2a2a2a;
-      border-radius: var(--radius); overflow: hidden;
+      border-radius: var(--radius); overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; }
     thead { background: var(--surface2); }
@@ -361,6 +361,7 @@
       .content { margin-left: 0; padding: 1rem; padding-top: 4rem; }
       .stats-grid { grid-template-columns: repeat(2,1fr); }
       .mobile-hide { display: none; }
+      .mobile-hide-text { display: none; }
     }
   </style>
 </head>
@@ -742,9 +743,9 @@ function renderDashboard() {
       <td class="mobile-hide">${esc(c.clientPhone)}</td>
       <td>${statusBadge(c.status)}</td>
       <td class="td-actions">
-        ${c.status === 'pendiente' ? `<button class="action-btn action-confirm" onclick="confirmCita('${c.id}', this)">✓ Confirmar</button>` : ''}
-        <button class="action-btn action-edit" onclick="openEditModal('${c.id}')">✏ Editar</button>
-        <button class="action-btn action-delete" onclick="askDelete('${c.id}')">✕</button>
+        ${c.status === 'pendiente' ? `<button class="action-btn action-confirm" onclick="confirmCita('${c.id}', this)" title="Confirmar">✓ <span class="mobile-hide-text">Confirmar</span></button>` : ''}
+        <button class="action-btn action-edit" onclick="openEditModal('${c.id}')" title="Editar">✏ <span class="mobile-hide-text">Editar</span></button>
+        <button class="action-btn action-delete" onclick="askDelete('${c.id}')" title="Eliminar">✕</button>
       </td>
     </tr>
   `).join('');
