@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — BarberShop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --dark: #0D0D0D;
+      --surface: #161616;
+      --surface2: #1E1E1E;
+      --surface3: #262626;
+      --text: #F0EDE8;
+      --text-muted: #888;
+      --danger: #E05555;
+      --danger-bg: rgba(224,85,85,0.1);
+      --success: #4CAF82;
+      --warn: #E09B35;
+      --radius: 12px;
+      --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+      --sidebar-w: 240px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--dark); color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    /* ===== LOGIN ===== */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 2rem; position: relative; z-index: 10;
+    }
+    .login-card {
+      background: var(--surface); border: 1px solid #2a2a2a;
+      border-radius: 20px; padding: 3rem 2.5rem;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+      animation: fadeUp 0.5s ease forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .login-logo {
+      text-align: center; margin-bottom: 2rem;
+    }
+    .login-logo h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem; letter-spacing: 0.1em;
+    }
+    .login-logo h1 span { color: var(--gold); }
+    .login-logo p { color: var(--text-muted); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.3rem; }
+    .login-bar { width: 40px; height: 2px; background: var(--gold); margin: 0 auto 0.5rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    input, select, textarea {
+      background: var(--surface2); border: 1.5px solid #2e2e2e;
+      border-radius: 8px; color: var(--text);
+      padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; transition: var(--transition); outline: none; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+    select option { background: var(--surface2); }
+    .btn-primary {
+      width: 100%; padding: 0.9rem;
+      background: var(--gold); color: var(--dark);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem; letter-spacing: 0.12em;
+      border: none; border-radius: var(--radius);
+      cursor: pointer; transition: var(--transition);
+      margin-top: 0.5rem;
+    }
+    .btn-primary:hover { background: var(--gold-light); }
+    .login-error {
+      background: var(--danger-bg); border: 1px solid var(--danger);
+      border-radius: 8px; padding: 0.6rem 1rem;
+      color: var(--danger); font-size: 0.85rem;
+      margin-top: 0.75rem; display: none;
+    }
+
+    /* ===== APP SHELL ===== */
+    #app-shell { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid #222;
+      display: flex; flex-direction: column;
+      z-index: 100;
+      transform: translateX(0); transition: transform var(--transition);
+    }
+    .sidebar-logo {
+      padding: 1.5rem 1.5rem 1rem;
+      border-bottom: 1px solid #222;
+    }
+    .sidebar-logo h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; letter-spacing: 0.08em;
+    }
+    .sidebar-logo h2 span { color: var(--gold); }
+    .sidebar-logo p { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .nav-list { flex: 1; padding: 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.9rem; border-radius: 8px;
+      cursor: pointer; transition: var(--transition);
+      font-size: 0.9rem; color: var(--text-muted);
+      border: none; background: transparent; width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: rgba(201,168,76,0.12); color: var(--gold); }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: 1rem 0.75rem;
+      border-top: 1px solid #222;
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.9rem; border-radius: 8px;
+      cursor: pointer; transition: var(--transition);
+      font-size: 0.85rem; color: var(--text-muted);
+      background: transparent; border: none; width: 100%;
+    }
+    .logout-btn:hover { color: var(--danger); background: var(--danger-bg); }
+    .mobile-menu-btn {
+      display: none; position: fixed; top: 1rem; left: 1rem; z-index: 200;
+      background: var(--surface); border: 1px solid #333;
+      color: var(--text); width: 40px; height: 40px;
+      border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+      align-items: center; justify-content: center;
+    }
+
+    /* CONTENT */
+    .content {
+      margin-left: var(--sidebar-w);
+      padding: 2rem; min-height: 100vh;
+    }
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: 0.1em;
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid #2a2a2a;
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    }
+    .stat-card.gold::after { background: var(--gold); }
+    .stat-card.green::after { background: var(--success); }
+    .stat-card.blue::after { background: #5B8DEF; }
+    .stat-card.red::after { background: var(--danger); }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.05em; }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* FILTERS / TOOLBAR */
+    .toolbar {
+      display: flex; gap: 0.75rem; margin-bottom: 1.5rem;
+      flex-wrap: wrap; align-items: center;
+    }
+    .toolbar input, .toolbar select {
+      flex: 1; min-width: 140px; max-width: 240px;
+      padding: 0.6rem 0.9rem; font-size: 0.85rem;
+    }
+    .btn-icon {
+      padding: 0.6rem 1.2rem; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: var(--transition); border: none;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-add { background: var(--gold); color: var(--dark); }
+    .btn-add:hover { background: var(--gold-light); }
+    .btn-delete { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .btn-delete:hover { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; color: var(--text-muted); border: 1px solid #333; }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* TABLE */
+    .table-wrap {
+      background: var(--surface); border: 1px solid #2a2a2a;
+      border-radius: var(--radius); overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th {
+      padding: 0.75rem 1rem; text-align: left;
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); font-weight: 500;
+      white-space: nowrap;
+    }
+    th:first-child { padding-left: 1.25rem; }
+    td {
+      padding: 0.85rem 1rem; font-size: 0.88rem;
+      border-top: 1px solid #1f1f1f; vertical-align: middle;
+    }
+    td:first-child { padding-left: 1.25rem; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .td-actions { display: flex; gap: 0.4rem; }
+    .action-btn {
+      padding: 0.3rem 0.6rem; border-radius: 6px;
+      font-size: 0.75rem; cursor: pointer;
+      transition: var(--transition); border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .action-edit { background: rgba(201,168,76,0.12); color: var(--gold); }
+    .action-edit:hover { background: rgba(201,168,76,0.25); }
+    .action-confirm { background: rgba(76,175,130,0.15); color: var(--success); }
+    .action-confirm:hover { background: rgba(76,175,130,0.25); }
+    .action-delete { background: var(--danger-bg); color: var(--danger); }
+    .action-delete:hover { background: var(--danger); color: #fff; }
+    .table-empty { text-align:center; padding: 3rem 1rem; color: var(--text-muted); }
+
+    /* BADGE */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 0.2rem 0.6rem; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.03em;
+    }
+    .badge-pending  { background: rgba(224,155,53,0.15); color: var(--warn); }
+    .badge-confirmed{ background: rgba(91,141,239,0.15); color: #5B8DEF; }
+    .badge-done     { background: rgba(76,175,130,0.15); color: var(--success); }
+    .badge-cancelled{ background: var(--danger-bg); color: var(--danger); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none; transition: opacity var(--transition);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid #2a2a2a;
+      border-radius: 16px; padding: 2rem;
+      width: 100%; max-width: 500px;
+      transform: scale(0.95) translateY(10px);
+      transition: transform var(--transition);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; letter-spacing: 0.1em;
+    }
+    .modal-close {
+      background: var(--surface2); border: none; color: var(--text-muted);
+      width: 32px; height: 32px; border-radius: 8px;
+      cursor: pointer; font-size: 1rem; display: flex;
+      align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .modal-close:hover { color: var(--danger); background: var(--danger-bg); }
+    .modal-form .form-group { margin-bottom: 1rem; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-save {
+      flex: 1; padding: 0.8rem;
+      background: var(--gold); color: var(--dark);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; letter-spacing: 0.1em;
+      border: none; border-radius: 8px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-save:hover { background: var(--gold-light); }
+    .btn-cancel {
+      flex: 1; padding: 0.8rem;
+      background: transparent; color: var(--text-muted);
+      border: 1px solid #333; border-radius: 8px;
+      cursor: pointer; font-size: 0.9rem; transition: var(--transition);
+    }
+    .btn-cancel:hover { border-color: #555; color: var(--text); }
+
+    /* CONFIRM DIALOG */
+    .confirm-dialog {
+      max-width: 380px; text-align: center; padding: 2.5rem;
+    }
+    .confirm-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .confirm-dialog h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;
+    }
+    .confirm-dialog p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface3); border: 1px solid #333;
+      border-radius: 40px; padding: 0.75rem 1.5rem;
+      font-size: 0.85rem; z-index: 9999;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex; align-items: center; gap: 0.5rem;
+      max-width: 90vw; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: var(--danger); }
+    .toast.error .toast-dot { background: var(--danger); }
+    .toast.success { border-color: var(--success); }
+    .toast.success .toast-dot { background: var(--success); }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+    /* LOADING */
+    .loading-row td {
+      text-align: center; padding: 3rem 1rem; color: var(--text-muted);
+    }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid #333; border-top-color: var(--gold);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      display: inline-block; margin-right: 0.5rem; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* DATE DISPLAY */
+    .today-badge {
+      background: rgba(201,168,76,0.12); color: var(--gold);
+      padding: 0.2rem 0.6rem; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 500;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: flex; }
+      .content { margin-left: 0; padding: 1rem; padding-top: 4rem; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .mobile-hide { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-bar"></div>
+      <h1>Barber<span>Shop</span></h1>
+      <p>Panel de Administración</p>
+    </div>
+    <div class="form-group">
+      <label for="login-user">Usuario</label>
+      <input type="text" id="login-user" placeholder="admin" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="login-pass">Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Ingresar →</button>
+    <div class="login-error" id="login-error">Usuario o contraseña incorrectos.</div>
+    <p style="text-align:center;margin-top:1.5rem;font-size:0.8rem;color:var(--text-muted);">
+      <a href="index.html" style="color:var(--gold);text-decoration:none;">← Volver al sitio del cliente</a>
+    </p>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL ==================== -->
+<button class="mobile-menu-btn" id="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<div id="app-shell">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h2>Barber<span>Shop</span></h2>
+      <p>Admin Panel</p>
+    </div>
+    <div class="nav-list">
+      <button class="nav-item active" data-page="dashboard" onclick="goPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-page="citas" onclick="goPage('citas')">
+        <span class="nav-icon">📅</span> Citas
+      </button>
+      <button class="nav-item" data-page="hoy" onclick="goPage('hoy')">
+        <span class="nav-icon">⏰</span> Hoy
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">
+        <span>🚪</span> Cerrar sesión
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <span class="today-badge" id="today-badge"></span>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-label">Citas hoy</div>
+          <div class="stat-value" id="stat-today">—</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Esta semana</div>
+          <div class="stat-value" id="stat-week">—</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Este mes</div>
+          <div class="stat-value" id="stat-month">—</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Ingresos mes</div>
+          <div class="stat-value" id="stat-income">—</div>
+          <div class="stat-sub">estimado</div>
+        </div>
+      </div>
+      <!-- Próximas citas hoy -->
+      <div class="page-title" style="font-size:1.3rem;margin-bottom:1rem;">Próximas hoy</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th class="mobile-hide">Teléfono</th><th>Estado</th><th>Acción</th></tr>
+          </thead>
+          <tbody id="dash-upcoming-body">
+            <tr class="loading-row"><td colspan="6"><div class="spinner"></div>Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CITAS GENERAL -->
+    <div class="page" id="page-citas">
+      <div class="page-header">
+        <div class="page-title">Todas las Citas</div>
+        <button class="btn-icon btn-add" onclick="openNewModal()">+ Nueva Cita</button>
+      </div>
+      <div class="toolbar">
+        <input type="date" id="filter-date" oninput="filterCitas()" />
+        <select id="filter-status" onchange="filterCitas()">
+          <option value="">Todos los estados</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="confirmada">Confirmada</option>
+          <option value="completada">Completada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+        <input type="text" id="filter-search" placeholder="Buscar cliente..." oninput="filterCitas()" style="flex:1;max-width:220px;" />
+        <button class="btn-icon btn-outline" onclick="loadAllCitas()">↻ Actualizar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Hora</th><th>Cliente</th>
+              <th class="mobile-hide">Servicio</th>
+              <th class="mobile-hide">Precio</th>
+              <th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="citas-body">
+            <tr class="loading-row"><td colspan="7"><div class="spinner"></div>Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HOY -->
+    <div class="page" id="page-hoy">
+      <div class="page-header">
+        <div class="page-title">Agenda de Hoy</div>
+        <button class="btn-icon btn-add" onclick="openNewModal()">+ Nueva Cita</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th class="mobile-hide">Notas</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="hoy-body">
+            <tr class="loading-row"><td colspan="6"><div class="spinner"></div>Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ==================== MODAL CITA ==================== -->
+<div class="modal-overlay" id="cita-modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Nueva Cita</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-form">
+      <input type="hidden" id="modal-id" />
+      <div class="form-group">
+        <label>Cliente</label>
+        <input type="text" id="modal-name" placeholder="Nombre del cliente" />
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="tel" id="modal-phone" placeholder="+57 300 000 0000" />
+      </div>
+      <div class="form-group">
+        <label>Servicio</label>
+        <select id="modal-service">
+          <option value="corte">Corte de Cabello — $20.000</option>
+          <option value="barba">Arreglo de Barba — $15.000</option>
+          <option value="corte_barba">Corte + Barba — $30.000</option>
+          <option value="cejas">Arreglo de Cejas — $8.000</option>
+          <option value="tinte">Tinte / Coloración — $35.000</option>
+          <option value="premium">Look Completo Premium — $55.000</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="modal-date" />
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <select id="modal-time">
+          <!-- generated by JS -->
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="modal-status">
+          <option value="pendiente">Pendiente</option>
+          <option value="confirmada">Confirmada</option>
+          <option value="completada">Completada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="modal-notes" placeholder="Observaciones..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveCita()">Guardar Cita</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CONFIRM DIALOG ==================== -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal confirm-dialog">
+    <div class="confirm-icon">🗑️</div>
+    <h3>¿Eliminar cita?</h3>
+    <p>Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn-save" style="background:var(--danger);" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbxX8cpM9W-umk7Vh3giLnSV5ugn8bSAzjWMa1E8vgZLmM5ymlySG5os4erLJzklpnHy/exec';
+
+// Credenciales admin — para mayor seguridad, la validación real
+// también se hace en Apps Script. Esto solo protege la UI.
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'barberia2025';
+
+// ============================================================
+// SERVICE MAP
+// ============================================================
+const SERVICE_PRICES = {
+  corte: 20000, barba: 15000, corte_barba: 30000,
+  cejas: 8000, tinte: 35000, premium: 55000
+};
+const SERVICE_NAMES = {
+  corte: 'Corte de Cabello', barba: 'Arreglo de Barba',
+  corte_barba: 'Corte + Barba', cejas: 'Arreglo de Cejas',
+  tinte: 'Tinte / Coloración', premium: 'Look Completo Premium'
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let allCitas = [];
+let deleteTargetId = null;
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  document.getElementById('login-error').style.display = 'none';
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    sessionStorage.setItem('adminAuth', '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    document.getElementById('menu-toggle').style.display = '';
+    initApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-pass').value = '';
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('adminAuth');
+  location.reload();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function initApp() {
+  const now = new Date();
+  const DAYS_ES = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('today-badge').textContent =
+    `${DAYS_ES[now.getDay()]}, ${now.getDate()} ${MONTHS_ES[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Set today as default filter date
+  // document.getElementById('filter-date').value = formatDateISO(now);
+
+  generateTimeOptions();
+  // Set default modal date to today
+  document.getElementById('modal-date').value = formatDateISO(now);
+
+  loadAllCitas();
+
+  // Auto-refresh every 2 min
+  setInterval(loadAllCitas, 120000);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+  if (window.innerWidth < 768) closeSidebar();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ============================================================
+// LOAD DATA
+// ============================================================
+async function loadAllCitas() {
+  try {
+    const res = await apiFetch('getAllBookings');
+    allCitas = res.bookings || [];
+    renderDashboard();
+    filterCitas();
+    renderHoy();
+  } catch(e) {
+    showToast('Error al cargar citas', 'error');
+  }
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const today = formatDateISO(new Date());
+  const now = new Date();
+  const weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate() - now.getDay());
+  const monthStr = today.slice(0,7);
+
+  const todayCitas   = allCitas.filter(c => c.date === today);
+  const weekCitas    = allCitas.filter(c => {
+    const d = new Date(c.date + 'T00:00:00');
+    return d >= weekAgo && d <= now;
+  });
+  const monthCitas   = allCitas.filter(c => c.date && c.date.startsWith(monthStr));
+  const monthIncome  = monthCitas.reduce((s, c) => s + (parseInt(c.price) || 0), 0);
+
+  document.getElementById('stat-today').textContent  = todayCitas.length;
+  document.getElementById('stat-week').textContent   = weekCitas.length;
+  document.getElementById('stat-month').textContent  = monthCitas.length;
+  document.getElementById('stat-income').textContent = '$ ' + monthIncome.toLocaleString('es-CO');
+
+  // Upcoming today sorted
+  const upcoming = todayCitas
+    .filter(c => c.status !== 'cancelada')
+    .sort((a,b) => a.time > b.time ? 1 : -1)
+    .slice(0, 10);
+
+  const tbody = document.getElementById('dash-upcoming-body');
+  if (!upcoming.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No hay citas para hoy</td></tr>';
+    return;
+  }
+  tbody.innerHTML = upcoming.map(c => `
+    <tr>
+      <td><b>${formatTimeDisplay(c.time)}</b></td>
+      <td>${esc(c.clientName)}</td>
+      <td>${esc(c.serviceName || SERVICE_NAMES[c.service] || c.service)}</td>
+      <td class="mobile-hide">${esc(c.clientPhone)}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td class="td-actions">
+        ${c.status === 'pendiente' ? `<button class="action-btn action-confirm" onclick="confirmCita('${c.id}', this)">✓ Confirmar</button>` : ''}
+        <button class="action-btn action-edit" onclick="openEditModal('${c.id}')">✏ Editar</button>
+        <button class="action-btn action-delete" onclick="askDelete('${c.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// CITAS TABLE
+// ============================================================
+function filterCitas() {
+  const dateF   = document.getElementById('filter-date').value;
+  const statusF = document.getElementById('filter-status').value;
+  const searchF = document.getElementById('filter-search').value.toLowerCase();
+
+  let filtered = allCitas;
+  if (dateF) {
+    filtered = filtered.filter(c => {
+      let dStr = c.date;
+      // Si la fecha no es YYYY-MM-DD (es texto largo), la convertimos
+      if (dStr && !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+        const dObj = new Date(dStr);
+        if (!isNaN(dObj.getTime())) dStr = formatDateISO(dObj);
+      }
+      return dStr === dateF;
+    });
+  }
+  if (statusF) filtered = filtered.filter(c => c.status === statusF);
+  if (searchF) filtered = filtered.filter(c =>
+    (c.clientName || '').toLowerCase().includes(searchF) ||
+    (c.clientPhone || '').includes(searchF)
+  );
+  filtered.sort((a,b) => a.date > b.date ? -1 : a.date < b.date ? 1 : a.time > b.time ? 1 : -1);
+  renderCitasTable(filtered);
+}
+
+function renderCitasTable(data) {
+  const tbody = document.getElementById('citas-body');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No se encontraron citas</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td>${formatDateDisplay(c.date)}</td>
+      <td>${formatTimeDisplay(c.time)}</td>
+      <td>${esc(c.clientName)}</td>
+      <td class="mobile-hide">${esc(c.serviceName || SERVICE_NAMES[c.service] || c.service)}</td>
+      <td class="mobile-hide">$ ${parseInt(c.price || 0).toLocaleString('es-CO')}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td class="td-actions">
+        ${c.status === 'pendiente' ? `<button class="action-btn action-confirm" onclick="confirmCita('${c.id}', this)" title="Confirmar">✓</button>` : ''}
+        <button class="action-btn action-edit" onclick="openEditModal('${c.id}')">✏</button>
+        <button class="action-btn action-delete" onclick="askDelete('${c.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// HOY TABLE
+// ============================================================
+function renderHoy() {
+  const today = formatDateISO(new Date());
+  const hoyData = allCitas.filter(c => c.date === today)
+    .sort((a,b) => a.time > b.time ? 1 : -1);
+  const tbody = document.getElementById('hoy-body');
+  if (!hoyData.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No hay citas programadas para hoy</td></tr>';
+    return;
+  }
+  tbody.innerHTML = hoyData.map(c => `
+    <tr>
+      <td><b>${formatTimeDisplay(c.time)}</b></td>
+      <td>${esc(c.clientName)}<br><span style="color:var(--text-muted);font-size:0.78rem;">${esc(c.clientPhone)}</span></td>
+      <td>${esc(c.serviceName || SERVICE_NAMES[c.service] || c.service)}</td>
+      <td class="mobile-hide" style="color:var(--text-muted);font-size:0.82rem;">${esc(c.notes || '—')}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td class="td-actions">
+        ${c.status === 'pendiente' ? `<button class="action-btn action-confirm" onclick="confirmCita('${c.id}', this)" title="Confirmar">✓</button>` : ''}
+        <button class="action-btn action-edit" onclick="openEditModal('${c.id}')">✏</button>
+        <button class="action-btn action-delete" onclick="askDelete('${c.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// MODAL — NEW / EDIT
+// ============================================================
+function openNewModal() {
+  document.getElementById('modal-id').value = '';
+  document.getElementById('modal-title').textContent = 'Nueva Cita';
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-phone').value = '';
+  document.getElementById('modal-service').value = 'corte';
+  document.getElementById('modal-date').value = formatDateISO(new Date());
+  document.getElementById('modal-time').value = '09:00';
+  document.getElementById('modal-status').value = 'confirmada';
+  document.getElementById('modal-notes').value = '';
+  document.getElementById('cita-modal-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  const c = allCitas.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('modal-id').value = c.id;
+  document.getElementById('modal-title').textContent = 'Editar Cita';
+  document.getElementById('modal-name').value = c.clientName || '';
+  document.getElementById('modal-phone').value = c.clientPhone || '';
+  document.getElementById('modal-service').value = c.service || 'corte';
+  document.getElementById('modal-date').value = c.date || '';
+  document.getElementById('modal-time').value = c.time || '09:00';
+  document.getElementById('modal-status').value = c.status || 'pendiente';
+  document.getElementById('modal-notes').value = c.notes || '';
+  document.getElementById('cita-modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('cita-modal-overlay').classList.remove('open');
+}
+
+async function saveCita() {
+  const id      = document.getElementById('modal-id').value;
+  const name    = document.getElementById('modal-name').value.trim();
+  const phone   = document.getElementById('modal-phone').value.trim();
+  const service = document.getElementById('modal-service').value;
+  const date    = document.getElementById('modal-date').value;
+  const time    = document.getElementById('modal-time').value;
+  const status  = document.getElementById('modal-status').value;
+  const notes   = document.getElementById('modal-notes').value.trim();
+
+  if (!name || !date || !time) { showToast('Completa los campos obligatorios', 'error'); return; }
+
+  const payload = {
+    id, clientName: name, clientPhone: phone,
+    service, serviceName: SERVICE_NAMES[service],
+    price: SERVICE_PRICES[service],
+    date, time, status, notes,
+    action: id ? 'updateBooking' : 'createBookingAdmin'
+  };
+
+  try {
+    const res = await apiFetch(payload.action, payload);
+    if (res.success) {
+      closeModal();
+      showToast(id ? 'Cita actualizada' : 'Cita creada', 'success');
+      await loadAllCitas();
+    } else {
+      showToast(res.message || 'Error al guardar', 'error');
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'error');
+  }
+}
+
+async function confirmCita(id, btn) {
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="width:12px;height:12px;border-width:2px;margin:0;"></span>';
+  }
+
+  const c = allCitas.find(x => x.id === id);
+  if (!c) { if(btn) { btn.disabled=false; btn.innerHTML=originalContent; } return; }
+  
+  // Enviamos todos los datos actualizando el estado
+  const payload = {
+    ...c,
+    status: 'confirmada',
+    action: 'updateBooking'
+  };
+
+  try {
+    const res = await apiFetch('updateBooking', payload);
+    if (res.success) {
+      showToast('Cita confirmada', 'success');
+      await loadAllCitas();
+    } else {
+      showToast(res.message || 'Error al confirmar', 'error');
+      if(btn) { btn.disabled=false; btn.innerHTML=originalContent; }
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'error');
+    if(btn) { btn.disabled=false; btn.innerHTML=originalContent; }
+  }
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+function askDelete(id) {
+  deleteTargetId = id;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  deleteTargetId = null;
+}
+async function confirmDelete() {
+  if (!deleteTargetId) return;
+  try {
+    const res = await apiFetch('deleteBooking', { id: deleteTargetId });
+    if (res.success) {
+      showToast('Cita eliminada', 'success');
+      closeConfirm();
+      await loadAllCitas();
+    } else {
+      showToast(res.message || 'Error al eliminar', 'error');
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'error');
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function generateTimeOptions() {
+  const sel = document.getElementById('modal-time');
+  sel.innerHTML = '';
+  for (let h = 8; h < 19; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      const v = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      const opt = document.createElement('option'); opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    }
+  }
+}
+
+function statusBadge(s) {
+  const map = {
+    pendiente: ['badge-pending','Pendiente'],
+    confirmada: ['badge-confirmed','Confirmada'],
+    completada: ['badge-done','Completada'],
+    cancelada: ['badge-cancelled','Cancelada'],
+  };
+  const [cls, label] = map[s] || ['badge-pending', s || 'Pendiente'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function formatTimeDisplay(t) {
+  if (!t) return '';
+  // Si viene con fecha de 1899 o es muy largo, extraemos solo la hora
+  if (t.toString().includes('1899') || t.toString().length > 10) {
+    const d = new Date(t);
+    if (!isNaN(d.getTime())) {
+      return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+  }
+  return t;
+}
+
+function formatDateDisplay(ds) {
+  if (!ds) return '—';
+  const MONTHS_ES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  // 1. Si es formato YYYY-MM-DD (para evitar cambios de zona horaria)
+  if (typeof ds === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ds)) {
+    const [y,m,d] = ds.split('-');
+    return `${parseInt(d)} ${MONTHS_ES[parseInt(m)-1]} ${y}`;
+  }
+
+  // 2. Si es otro formato (ej: fecha completa del servidor "Sun Feb 15...")
+  const dateObj = new Date(ds);
+  if (!isNaN(dateObj.getTime())) {
+    return `${dateObj.getDate()} ${MONTHS_ES[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+  }
+
+  return ds;
+}
+function formatDateISO(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function apiFetch(action, params = {}) {
+  const { action: _ignore, ...rest } = params;
+  const body = JSON.stringify({ action, ...rest });
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+let toastTimer;
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast ' + type;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// AUTO-AUTH CHECK
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('adminAuth') === '1') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    document.getElementById('menu-toggle').style.display = 'flex';
+    initApp();
+  }
+});
+</script>
+</body>
+</html>
